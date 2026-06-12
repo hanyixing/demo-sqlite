@@ -1,0 +1,3 @@
+# Keeps the data/ directory under version control so the default SQLite
+# database path (./data/...) exists on a fresh checkout. DB files themselves
+# are git-ignored (see .gitignore).

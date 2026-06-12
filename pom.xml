@@ -6,49 +6,123 @@
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
 		<version>3.3.4</version>
+		<relativePath/>
 	</parent>
 	<groupId>com.cb.demo</groupId>
 	<artifactId>demo-sqlite</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>demo-sqlite</name>
 	<description>Demo SQLite Spring Boot Project</description>
+
 	<properties>
 		<java.version>21</java.version>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+		<!-- Timestamp embedded into the build artifact metadata -->
+		<maven.build.timestamp.format>yyyy-MM-dd'T'HH:mm:ssXXX</maven.build.timestamp.format>
+		<!--
+		  Centralized dependency versions.
+		  - sqlite.version is owned here (not managed by the Spring Boot BOM).
+		  - lombok.version and flyway.version are inherited from the Spring Boot BOM
+		    and re-declared in <dependencyManagement> below so every module/dep that
+		    references them stays in lockstep with a single source of truth.
+		-->
+		<sqlite.version>3.46.1.0</sqlite.version>
 	</properties>
-<dependencies>
-	<dependency>
-		<groupId>org.springframework.boot</groupId>
-		<artifactId>spring-boot-starter-data-jpa</artifactId>
-	</dependency>
-	<dependency>
-		<groupId>org.hibernate.orm</groupId>
-		<artifactId>hibernate-community-dialects</artifactId>
-	</dependency>
-	<dependency>
-		<groupId>org.xerial</groupId>
-		<artifactId>sqlite-jdbc</artifactId>
-		<version>3.46.1.0</version>
-	</dependency>
 
-	<dependency>
-		<groupId>org.projectlombok</groupId>
-		<artifactId>lombok</artifactId>
-		<version>1.18.34</version>
-		<scope>provided</scope>
-	</dependency>
-	<!-- TEST -->
-	<dependency>
-		<groupId>org.springframework.boot</groupId>
-		<artifactId>spring-boot-starter-test</artifactId>
-		<scope>test</scope>
-	</dependency>
-</dependencies>
+	<!-- Single place that pins every non-BOM-default version. The <dependencies>
+	     block below intentionally carries NO inline <version> tags. -->
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>org.xerial</groupId>
+				<artifactId>sqlite-jdbc</artifactId>
+				<version>${sqlite.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.projectlombok</groupId>
+				<artifactId>lombok</artifactId>
+				<version>${lombok.version}</version>
+			</dependency>
+			<!-- flyway-core 10.x already bundles the SQLite database handler
+			     (org.flywaydb.core.internal.database.sqlite.*), so no separate
+			     flyway-database-sqlite module is needed/published. Pinned via the
+			     BOM-provided ${flyway.version} to keep it centrally managed. -->
+			<dependency>
+				<groupId>org.flywaydb</groupId>
+				<artifactId>flyway-core</artifactId>
+				<version>${flyway.version}</version>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
+
+	<dependencies>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-jpa</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.hibernate.orm</groupId>
+			<artifactId>hibernate-community-dialects</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.xerial</groupId>
+			<artifactId>sqlite-jdbc</artifactId>
+		</dependency>
+
+		<!-- Database migrations / schema version management.
+		     SQLite support is included in flyway-core (no extra module). -->
+		<dependency>
+			<groupId>org.flywaydb</groupId>
+			<artifactId>flyway-core</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.projectlombok</groupId>
+			<artifactId>lombok</artifactId>
+			<scope>provided</scope>
+		</dependency>
+
+		<!-- TEST -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
 
 	<build>
+		<!-- Artifact name carries the version for traceability/rollback -->
+		<finalName>${project.artifactId}-${project.version}</finalName>
 		<plugins>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
+				<configuration>
+					<excludes>
+						<exclude>
+							<groupId>org.projectlombok</groupId>
+							<artifactId>lombok</artifactId>
+						</exclude>
+					</excludes>
+				</configuration>
+				<executions>
+					<!-- Generates META-INF/build-info.properties (build.version,
+					     build.time, ...) inside the artifact for traceability. -->
+					<execution>
+						<id>build-info</id>
+						<goals>
+							<goal>build-info</goal>
+						</goals>
+						<configuration>
+							<!-- build.version + build.time are emitted by default;
+							     this adds build.java.version for extra traceability. -->
+							<additionalProperties>
+								<java.version>${java.version}</java.version>
+							</additionalProperties>
+						</configuration>
+					</execution>
+				</executions>
 			</plugin>
 		</plugins>
 	</build>

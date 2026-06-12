@@ -24,3 +24,14 @@ buildNumber.properties
 *.iml
 *.ipr
 
+# SQLite database files and WAL/SHM sidecars.
+# Keep the data/ directory (so the default DB path exists) but ignore its contents.
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+data/*
+!data/.gitkeep
+# Pre-restore safety copies created by scripts/restore.sh
+*.pre-restore.*
+
