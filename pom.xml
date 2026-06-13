@@ -30,6 +30,14 @@
 		<version>3.46.1.0</version>
 	</dependency>
 
+	<!-- Flyway: versioned DB migrations. SQLite support is bundled in flyway-core
+	     (no separate flyway-database-sqlite artifact); version inherited from the
+	     Spring Boot 3.3.4 BOM. -->
+	<dependency>
+		<groupId>org.flywaydb</groupId>
+		<artifactId>flyway-core</artifactId>
+	</dependency>
+
 	<dependency>
 		<groupId>org.projectlombok</groupId>
 		<artifactId>lombok</artifactId>

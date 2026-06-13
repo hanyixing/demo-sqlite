@@ -24,3 +24,8 @@ buildNumber.properties
 *.iml
 *.ipr
 
+# SQLite database files (generated per environment — never commit)
+*.db
+*.db-shm
+*.db-wal
+
